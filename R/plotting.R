@@ -528,9 +528,12 @@ plot_all_transcripts <- function(object, features,
     object <- swapAltExp(object, "transcript")
     object <- logNormCounts(object)
     reducedDims(object) <- main_dimreds
-    plot_out <- map(paste0(features), ~plot_feature_on_embedding(
-        object, embedding = embedding, features = .x, 
-        return_plotly = FALSE, ...), ...) |> set_names(features)
+    plot_transcript <- function(feature) {
+        plot_feature_on_embedding(object, embedding = embedding, 
+                                  features = feature, 
+                                  return_plotly = FALSE, ...)
+    }
+    plot_out <- map(features, plot_transcript) |> set_names(features)
     return(plot_out)
 }
 

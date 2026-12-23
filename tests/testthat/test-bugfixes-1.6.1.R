@@ -77,3 +77,14 @@ test_that("coverage uses the mouse annotation for mouse", {
     edb <- coverage_args(organism = "mouse")$ensembldb
     expect_equal(ensembldb::organism(edb), "Mus musculus")
 })
+
+test_that("plot_all_transcripts plots each transcript and passes on options", {
+    transcripts <- rownames(altExp(tiny_sce, "transcript"))[1:2]
+    plots <- plot_all_transcripts(
+        tiny_sce, transcripts, from_gene = FALSE, point_size = 3)
+    expect_named(plots, transcripts)
+    built <- ggplot2::ggplot_build(plots[[1]])$data[[1]]
+    expect_equal(built$x, reducedDim(tiny_sce, "UMAP")[, 1],
+                 ignore_attr = TRUE)
+    expect_equal(unique(built$size), 3)
+})
