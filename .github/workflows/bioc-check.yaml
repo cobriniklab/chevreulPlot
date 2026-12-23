@@ -1,0 +1,59 @@
+# R CMD check and BiocCheck on the current Bioconductor release and devel
+on:
+  push:
+    branches: [devel, "RELEASE_*"]
+  pull_request:
+    branches: [devel, "RELEASE_*"]
+  workflow_dispatch:
+
+name: bioc-check
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bioc-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        bioc: [RELEASE_3_24, devel]
+    name: Bioconductor ${{ matrix.bioc }}
+    container: bioconductor/bioconductor_docker:${{ matrix.bioc }}
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      SOURCE_BRANCH: ${{ github.base_ref || github.ref_name }}
+      _R_CHECK_FORCE_SUGGESTS_: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        shell: Rscript {0}
+        run: |
+          options(Ncpus = 4L, warn = 1)
+          BiocManager::install(c("remotes", "rcmdcheck", "BiocCheck"), ask = FALSE, update = FALSE)
+          # chevreul packages come from the same branch, not the last build
+          for (pkg in c("chevreulProcess")) {
+              remotes::install_github(
+                  paste0("cobriniklab/", pkg, "@", Sys.getenv("SOURCE_BRANCH")),
+                  repos = BiocManager::repositories(), upgrade = "never")
+          }
+          remotes::install_deps(dependencies = TRUE, upgrade = "never",
+              repos = BiocManager::repositories())
+      - name: R CMD check
+        shell: Rscript {0}
+        run: |
+          rcmdcheck::rcmdcheck(args = c("--no-manual", "--timings"),
+              error_on = "error", check_dir = "check")
+      - name: BiocCheck
+        shell: Rscript {0}
+        run: BiocCheck::BiocCheck(dir("check", "tar.gz$", full.names = TRUE), `no-check-bioc-help` = TRUE)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: check-${{ matrix.bioc }}
+          path: check
