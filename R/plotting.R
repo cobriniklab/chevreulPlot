@@ -31,7 +31,7 @@ plot_colData_on_embedding <- function(object, group = "batch",
     dims <- as.numeric(dims)
 
     d <- plotReducedDim(object = object, dimred = embedding, 
-                        ncomponents = 2, color_by = group, ...) +
+                        ncomponents = dims, color_by = group, ...) +
         aes(key = key, cellid = key) +
         # theme(legend.text=element_text(size=10)) +
         NULL
@@ -128,7 +128,7 @@ plot_feature_on_embedding <- function(object, embedding = c("UMAP", "PCA", "TSNE
     dims <- as.numeric(dims)
 
     fp <- plotReducedDim(object = object, color_by = features, 
-                         dimred = embedding, ...) +
+                         dimred = embedding, ncomponents = dims, ...) +
         aes(key = key, cellid = key, alpha = 0.7)
 
     if (!return_plotly) return(fp)
@@ -318,16 +318,20 @@ plot_colData_histogram <- function(object, group_by = NULL, fill_by = NULL,
 #' data("tiny_sce")
 #' make_complex_heatmap(tiny_sce)
 #' 
-make_complex_heatmap <- function(object, features = NULL, group.by = "ident", 
+make_complex_heatmap <- function(object, features = NULL, group.by = NULL, 
                                  cells = NULL, assayName = "logcounts", 
                                  experiment = NULL, group.bar.height = 0.01, 
                                  column_split = NULL, 
                                  col_arrangement = "ward.D2", 
                                  mm_col_dend = 30, ...) {
+    if (is.null(group.by) && "ident" %in% colnames(colData(object))) {
+        group.by <- "ident"
+    }
     cells <- cells %||% colnames(x = object)
     if (is.numeric(x = cells)) {
         cells <- colnames(x = object)[cells]
     }
+    object <- object[, cells]
     experiment <- experiment %||% mainExpName(object)
     if (!experiment == mainExpName(object)) {
         object <- swapAltExp(object, name = experiment)
@@ -344,7 +348,7 @@ make_complex_heatmap <- function(object, features = NULL, group.by = "ident",
         }
         warning(
             "The following features were omitted as they", 
-            " were not found in the ", assay, " assay for the ", 
+            " were not found in the ", assayName, " assay for the ", 
             experiment, " experiment: ", paste(bad.features, collapse = ", "))
     }
     data <- as.data.frame(x = t(x = as.matrix(
@@ -373,8 +377,8 @@ make_complex_heatmap <- function(object, features = NULL, group.by = "ident",
         group.by <- base::union(group.by, col_arrangement)
         cluster_columns <- FALSE
     }
-    group.by <- group.by %||% "ident"
-    groups.use <- colData(object)[group.by] |> as.data.frame()
+    groups.use <- colData(object)[rownames(data), group.by, drop = FALSE] |>
+        as.data.frame()
     groups.use <- groups.use |>
         rownames_to_column("sample_id") |>
         mutate(across(where(is.character), ~ str_wrap(
@@ -402,9 +406,12 @@ make_complex_heatmap <- function(object, features = NULL, group.by = "ident",
                                 ha_col_hues.numeric, numeric_col_fun)
     }
     ha_cols <- c(ha_cols.factor, ha_cols.numeric)
-    column_ha <- HeatmapAnnotation(df = groups.use, 
-                                   height = unit(group.bar.height, "points"), 
-                                   col = ha_cols)
+    column_ha <- NULL
+    if (length(group.by) > 0) {
+        column_ha <- HeatmapAnnotation(
+            df = groups.use, height = unit(group.bar.height, "points"), 
+            col = ha_cols)
+    }
     hm <- Heatmap(t(data), name = "log expression", 
                   top_annotation = column_ha, 
                   cluster_columns = cluster_columns, show_column_names = FALSE,
