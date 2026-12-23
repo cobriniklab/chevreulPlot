@@ -43,7 +43,7 @@ plot_gene_coverage_by_var <- function(
             }
             edb <- EnsDb.Mmusculus.v79::EnsDb.Mmusculus.v79
         } else {
-            edb <- EnsDb.Hsapiens.v86
+            edb <- EnsDb.Hsapiens.v86::EnsDb.Hsapiens.v86
         }
     }
 

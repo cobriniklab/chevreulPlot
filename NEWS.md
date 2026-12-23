@@ -1,3 +1,11 @@
+# chevreulPlot 1.7.2
+
+* Removed unused example coverage files, which made the package exceed the
+  Bioconductor size limit (#8).
+* Dropped the clustree and forcats dependencies.
+* The human annotation (EnsDb.Hsapiens.v86) is loaded only when it is needed,
+  so the package loads faster.
+
 # chevreulPlot 1.7.1
 
 ## Changes that affect results

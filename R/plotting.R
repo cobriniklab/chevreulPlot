@@ -160,7 +160,6 @@ plot_feature_on_embedding <- function(object, embedding = c("UMAP", "PCA", "TSNE
 #'
 #' @return a ggplot with marker genes from group_by
 #' @export
-#' @importFrom forcats fct_na_value_to_level
 #'
 #' @examples
 #' 
@@ -227,7 +226,7 @@ plot_marker_features <- function(object, group_by = "batch", num_markers = 5,
     vline_coords <- head(cumsum(table(sliced_markers$group)) + 0.5, -1)
     sliced_markers <- pull(sliced_markers, feature)
 
-    object[[group_by]] <- fct_na_value_to_level(factor(object[[group_by]]))
+    object[[group_by]] <- addNA(factor(object[[group_by]]), ifany = TRUE)
     markerplot <- plotDots(object, features = sliced_markers, 
                            group = group_by) +
         theme(axis.text.x = element_text(size = 10, angle = 45, 
