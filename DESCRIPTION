@@ -1,7 +1,7 @@
 Type: Package
 Package: chevreulPlot
 Title: Plots used in the chevreulPlot package
-Version: 1.7.0
+Version: 1.7.1
 Authors@R: c(
     person("Kevin", "Stachelek", , "kevin.stachelek@gmail.com", 
     role = c("aut", "cre"), comment = c(ORCID = "0000-0003-2085-695X")),
@@ -50,10 +50,13 @@ Imports:
     patchwork
 Suggests:
     BiocStyle,
+    EnsDb.Mmusculus.v79,
+    ensembldb,
     knitr,
     RefManageR,
     rmarkdown,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    withr
 VignetteBuilder:
     knitr
 Encoding: UTF-8

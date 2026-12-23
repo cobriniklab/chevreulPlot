@@ -7,7 +7,7 @@
 make_complex_heatmap(
   object,
   features = NULL,
-  group.by = "ident",
+  group.by = NULL,
   cells = NULL,
   assayName = "logcounts",
   experiment = NULL,

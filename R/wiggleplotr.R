@@ -36,11 +36,15 @@ plot_gene_coverage_by_var <- function(
         summarize_transcripts = FALSE,
         ...) {
     organism <- match.arg(organism)
-    if (missing(edb)) {
-        edb <- switch(organism,
-                      mouse = EnsDb.Mmusculus.v79,
-                      human = EnsDb.Hsapiens.v86
-        )
+    if (is.null(edb)) {
+        if (organism == "mouse") {
+            if (!requireNamespace("EnsDb.Mmusculus.v79", quietly = TRUE)) {
+                stop("Install 'EnsDb.Mmusculus.v79' to plot mouse coverage.")
+            }
+            edb <- EnsDb.Mmusculus.v79::EnsDb.Mmusculus.v79
+        } else {
+            edb <- EnsDb.Hsapiens.v86
+        }
     }
 
     cell_metadata["sample_id"] <- NULL
@@ -67,7 +71,9 @@ plot_gene_coverage_by_var <- function(
             filter(condition %in% values_of_interest)
     }
 
-    if (is.null(start) | is.null(end) | list(...)$rescale_introns == TRUE) {
+    # wiggleplotr rescales introns unless told otherwise
+    rescale_introns <- list(...)$rescale_introns %||% TRUE
+    if (is.null(start) || is.null(end) || rescale_introns) {
         region_coords <- NULL
     } else {
         region_coords <- c(start, end)
