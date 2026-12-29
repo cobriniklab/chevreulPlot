@@ -59,8 +59,8 @@ jobs:
                   repos = BiocManager::repositories(), upgrade = "never"))
               if (length(left) > 0L) stop("Could not install ", left)
           }
-          deps <- remotes::local_package_deps(dependencies = TRUE,
-              repos = BiocManager::repositories())
+          deps <- remotes::dev_package_deps(dependencies = TRUE,
+              repos = BiocManager::repositories())$package
           install_until(deps, function(pkgs) remotes::install_deps(
               dependencies = TRUE, upgrade = "never",
               repos = BiocManager::repositories()))
